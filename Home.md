@@ -15,13 +15,13 @@
 </p>
 
 <p align="center">
-👤 <a href="https://github.com/aidanpants">Aidan Hosein</a>
+👤 <a href="https://github.com/aidanpants">Aidan Hosein</a> 816039489
 </p>
 <p align="center">
-👤 <a href="https://github.com/kwah2001">Kwassi Cardines</a>
+👤 <a href="https://github.com/kwah2001">Kwassi Cardines</a> 816033924
 </p>
 <p align="center">
-👤 <a href="https://github.com/evil-tami">Tamika Andrews</a>
+👤 <a href="https://github.com/evil-tami">Tamika Andrews</a> 816039421
 </p>
 
 

@@ -626,7 +626,7 @@ Validates that the generated CSV log contains:
 
 ## Expected Behavior
 
-### ✔ Header validation  
+### Header validation  
 The first row must contain:
 
 - `Case_ID`
@@ -639,7 +639,7 @@ The first row must contain:
 - `Result`
 - `Score_After_Play`
 
-### ✔ Content validation  
+### Content validation  
 The file must include all of these activities:
 
 - `"Start Game"`
@@ -648,13 +648,13 @@ The file must include all of these activities:
 - `"Generate Report"`
 - `"Exit Game"`
 
-### ✔ Row count  
+### Row count  
 `6` total lines → 1 header + 5 event rows.
 
-### ✔ Column count  
+### Column count  
 Every event row must contain exactly **9 CSV columns**.
 
-### ✔ Case ID consistency  
+### Case ID consistency  
 `columns[0]` must always be `"CASE-123"`.
 
 ---
@@ -686,7 +686,7 @@ Ensures the logger behaves safely when null values are passed in.
 
 ## Expected Behavior
 
-### ✔ Log retains both events  
+### Log retains both events  
 Must contain:
 
 - `"System Event"`
@@ -694,7 +694,7 @@ Must contain:
 - `"WRONG"`
 - `"-200"`
 
-### ✔ Null-handling rules  
+### Null-handling rules  
 - Null player IDs are allowed.
 - Any null field is written as an empty CSV column.
 - The file must not throw errors due to missing values.
@@ -754,7 +754,7 @@ Verifies that a question correctly stores and returns its assigned values.
 
 ## Expected Behavior
 
-### ✔ Field validation  
+### Field validation  
 Each setter should correctly store the value, and each getter should return the same value:
 
 - `getCategory()` → `"Physics"`
@@ -762,10 +762,10 @@ Each setter should correctly store the value, and each getter should return the 
 - `getQuestionText()` → `"What is torque?"`
 - `getCorrectAnswer()` → `"B"`
 
-### ✔ Object stability  
+### Object stability  
 The object should not transform or sanitize the input.
 
-### ✔ No default overrides  
+### No default overrides  
 After setting values, no field should revert or change automatically.
 
 ---
@@ -797,13 +797,13 @@ Ensures that the `Question` class behaves correctly with a completely different 
 
 ## Expected Behavior
 
-### ✔ Accurate field storage  
+### Accurate field storage  
 All getters must return the newly assigned values exactly as provided.
 
-### ✔ Independent from previous test  
+### Independent from previous test  
 This test confirms that different question instances can hold different data without interference.
 
-### ✔ Consistent behavior  
+### Consistent behavior  
 Same reliability as Test #1, but with different content.
 
 ---
@@ -864,7 +864,7 @@ Ensures that executing a command through `RemoteControl` triggers exactly one ca
 
 ## Expected Behavior
 
-### ✔ When `remote.executeCommand(cmd)` is called:
+### When `remote.executeCommand(cmd)` is called:
 - `cmd.execute()` should run once.
 - No undo calls should occur.
 - Command should be added to the command history.
@@ -896,10 +896,10 @@ Confirms that undoing a command calls `undo()` exactly once on the most recently
 
 ## Expected Behavior
 
-### ✔ After execution:
+### After execution:
 - executeCount → **1**
 
-### ✔ After undoing:
+### After undoing:
 - undoCount → **1**
 
 ---
@@ -954,10 +954,10 @@ Ensures the system handles an undo attempt **when no commands exist**.
 
 ## Expected Behavior
 
-### ✔ No errors or exceptions  
+### No errors or exceptions  
 Calling `undoLast()` on an empty history must not crash the system.
 
-### ✔ Test passes if program remains stable  
+### Test passes if program remains stable  
 
 This reflects real gameplay safety:  
 Undo should not break the game even when nothing is available to undo.
@@ -1014,10 +1014,10 @@ Validates that a text report is correctly generated with multiple players and tu
 
 ## Expected Behavior
 
-### ✔ File generation  
+### File generation  
 - Report file exists at the specified path.
 
-### ✔ Content verification  
+### Content verification  
 The text file must contain:
 
 - `"JEOPARDY PROGRAMMING GAME REPORT"`
@@ -1025,7 +1025,7 @@ The text file must contain:
 - `"Players: Vincent, Jules"`
 - `"Final Scores:"`
 
-### ✔ Score and turn history reflection  
+### Score and turn history reflection  
 - Each player's turn is correctly reflected with points awarded or subtracted.
 - Total scores are correctly summarized.
 
@@ -1057,11 +1057,11 @@ Validates PDF report generation with a single player and a single turn.
 
 ## Expected Behavior
 
-### ✔ File generation  
+### File generation  
 - Report file exists at the specified PDF path.
 - File size > 0 bytes (not empty).
 
-### ✔ Content verification (indirect)  
+### Content verification (indirect)  
 - PDF generation succeeds without errors.
 - All player and turn history information is included internally.
 
@@ -1091,10 +1091,10 @@ Ensures safe report generation when only a single player exists and no turns wer
 
 ## Expected Behavior
 
-### ✔ File generation  
+### File generation  
 - Report file exists at the specified path.
 
-### ✔ Content verification  
+### Content verification  
 The text report must contain:
 
 - `"Case ID: EMPTY-GAME"`

@@ -1,4 +1,4 @@
-#Command Pattern Tests
+### Command Pattern Tests
 
     AnswerCommandTest: Validates question answering mechanics with score calculation
 
@@ -6,7 +6,7 @@
 
     Coverage: Command execution, undo operations, score delta calculations
 
-#Data Parsing Tests
+### Data Parsing Tests
 
     FileParserTest: Verifies CSV, XML, and JSON question file parsing
 
@@ -14,13 +14,13 @@
 
     Data Integrity: Ensures question metadata and options are correctly loaded
 
-#Player Management Tests
+### Player Management Tests
 
     PlayerTest: Validates player creation, scoring, and identity management
 
     Functionality: Score tracking, player uniqueness, object serialization
 
-#Process Mining Integration
+### Process Mining Integration
 
     ProcessMiningLogTest: Ensures CSV logging format compliance for analytics
 
@@ -28,7 +28,7 @@
 
     Compliance: Standard process mining columns (Case_ID, Activity, Timestamp, etc.)
 
-#Reporting System Tests
+### Reporting System Tests
 
     ReportGeneratorTest: Tests both text and PDF report generation
 
@@ -36,7 +36,7 @@
 
     Content: Game summaries, player scores, turn history formatting
 
-#Game Logic Integration
+### Game Logic Integration
 
     GameLogicTest: End-to-end validation of core game mechanics
 

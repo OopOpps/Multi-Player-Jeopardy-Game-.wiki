@@ -17,6 +17,19 @@
 **XML Format:**
 - Root contains multiple `<QuestionItem>` elements
 - Each question has: `<Category>`, `<Value>`, `<QuestionText>`, `<CorrectAnswer>`, `<Options>`
+---
+
+### 2. Game Engine Flow
+1. Categories and questions are loaded from the selected file.
+2. The game initializes a list of players.
+3. The board is displayed with categories and point values.
+4. A player selects a category and question value.
+5. The question is presented; the player enters an answer.
+6. The answer is checked, and the player’s score is updated.
+7. The game continues until all questions are answered.
+8. The system generates a final score report.
+
+---
 
 ## 3. Reporting System (Strategy Pattern)
 

@@ -716,4 +716,75 @@ This ensures that event logging remains stable, predictable, and analytics-ready
 
 ---
 
+package com.oopopps;
+
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+
+public class QuestionTest {
+
+    @Test
+    public void testQuestionCreation() {
+        Question q = new Question();
+        
+        q.setCategory("Physics");
+        q.setValue(100);
+        q.setQuestionText("What is torque?");
+        q.setCorrectAnswer("B");
+    
+        // Expected values
+        assertEquals("Physics", q.getCategory());
+        assertEquals(100, q.getValue());
+        assertEquals("What is torque?", q.getQuestionText());
+        assertEquals("B", q.getCorrectAnswer());
+    }
+
+    @Test
+    public void testQuestionWithDifferentData() {
+        Question q = new Question();
+
+        q.setCategory("Chemistry");
+        q.setValue(200);
+        q.setQuestionText("What is an electron?");
+        q.setCorrectAnswer("C");
+        
+        assertEquals("Chemistry", q.getCategory());
+        assertEquals(200, q.getValue());
+        assertEquals("What is an electron?", q.getQuestionText());
+        assertEquals("C", q.getCorrectAnswer());
+    }
+
+    @Test
+    public void testInvalidValues() {
+        Question q = new Question();
+
+        // Negative value should NOT be allowed — value should remain default (0)
+        q.setValue(-50);
+        assertTrue(q.getValue() >= 0, "Value should not accept negative numbers");
+
+        // Null category should default to empty string or remain null depending on impl
+        q.setCategory(null);
+        assertNotNull(q.getCategory(), "Category should not be null");
+
+        // Null correct answer should also default safely
+        q.setCorrectAnswer(null);
+        assertNotNull(q.getCorrectAnswer(), "Correct answer should not be null");
+    }
+
+    @Test
+    public void testEmptyOrInvalidAnswerInput() {
+        Question q = new Question();
+
+        q.setCorrectAnswer("");
+        assertNotEquals("", q.getCorrectAnswer(), "Correct answer should not accept empty string");
+
+        q.setCorrectAnswer("Z"); // invalid answer letter
+        assertTrue(
+            q.getCorrectAnswer().matches("[A-D]") || !q.getCorrectAnswer().equals("Z"),
+            "Correct answer should only be A, B, C, or D"
+        );
+    }
+}
+
+
 

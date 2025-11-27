@@ -123,3 +123,90 @@ Each test uses a temporary directory for its own CSV log file:
 These ensure isolated, non-conflicting logging during test execution.
 
 ---
+
+# EventLoggerTest — Test Suite Documentation
+
+This test suite verifies the behavior of the `EventLogger`, ensuring the log file is created correctly,
+events are written properly, and header formatting is correct. It also validates that the event log
+contains all expected fields after writing entries.
+
+---
+
+## 1. Test: `testEventLoggerCreation`
+
+**Purpose:**  
+Confirms that creating an `EventLogger` instance successfully produces a log file on disk.
+
+**Test Data:**
+- Log file name: `"test_log.csv"`
+- Case ID: `"TEST-GAME"`
+
+**Expected Behavior:**
+- `new EventLogger(...)` should return a non-null logger.
+- After `logger.close()`, the log file should exist at the given path.
+
+**If wrong data is entered:**
+- If the log file path is invalid (e.g., directory does not exist), logger creation would fail with an exception.
+- If the case ID is null or empty, the logger should still be created but the resulting CSV may have a blank case ID.
+
+---
+
+## 2. Test: `testEventLogging`
+
+**Purpose:**  
+Ensures that calling `logger.log()` writes correct and complete entries to the CSV file.
+
+**Test Data Logged:**
+1. `("P1", "Start Game", null, null, null, "", 0)`
+2. `("P1", "Select Category", "Math", "100", null, "", 0)`
+3. `("P1", "Answer Question", "Math", "100", "A", "CORRECT", 100)`
+4. `(null, "Generate Report", null, null, null, "", 0)`
+
+**Expected Output Should Contain:**
+- `"TEST-GAME"` (case ID)
+- `"P1"`
+- `"Start Game"`
+- `"Select Category"`
+- `"Answer Question"`
+- `"Generate Report"`
+- `"CORRECT"`
+
+**If wrong data is entered:**
+- Null player IDs are allowed (as tested in entry 4).
+- Missing fields such as category or answer should still result in a valid CSV row.
+- The logger should not crash due to null values; instead it should write empty columns.
+
+---
+
+## 3. Test: `testEventLoggerHeader`
+
+**Purpose:**  
+Validates that the CSV file contains the proper header row upon creation.
+
+**Expected Header Columns:**
+- `Case_ID`
+- `Player_ID`
+- `Activity`
+- `Timestamp`
+- `Category`
+- `Question_Value`
+- `Answer_Given`
+- `Result`
+- `Score_After_Play`
+
+**Expected Behavior:**
+- Immediately after creating and closing the logger (without logging events), the file should contain the full header row.
+
+**If wrong data is entered:**
+- Even with invalid case IDs or an empty file, the logger must still generate the correct header.
+- Missing header fields would indicate a formatting error.
+
+---
+
+## Utility: `@TempDir`
+Each test uses a temporary directory automatically provided by JUnit:
+- Ensures isolated log files for each test.
+- Prevents old test data from interfering with new runs.
+
+---
+

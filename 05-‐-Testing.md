@@ -1,43 +1,158 @@
-### Command Pattern Tests
+### AnswerCommandTest
+Purpose: Validates answering questions and calculating scores
+    Strategy: Isolate player with temporary logging and Implements Command Pattern
+    Test Methods: 4
+    
+    Features Tested:
+        Correct answer scoring
+        Incorrect answer penalty
+        Undo functionality for reversing score
+        Command description generation
 
-    AnswerCommandTest: Validates question answering mechanics with score calculation
+Results:
+correctAnswerUpdatesScore() - PASS
+incorrectAnswerUpdatesScore() - PASS  
+undoRevertsScore() - PASS
+descriptionContainsPlayerAndQuestionInfo() - PASS
 
-    RemoteControlTest: Tests command execution history and undo functionality
+### EventLoggerTest
+Purpose: Ensures game activity tracking for process mining
+    Test Methods: 3
 
-    Coverage: Command execution, undo operations, score delta calculations
+    Key Features Tested:
+        Creation of CSV file and header format
+        Event logging with complete metadata
+        Process mining column compliance (Case_ID, Activity, Timestamp, etc.)
 
-### Data Parsing Tests
+Results:
+testEventLoggerCreation() - PASS
+testEventLogging() - PASS
+testEventLoggerHeader() - PASS
 
-    FileParserTest: Verifies CSV, XML, and JSON question file parsing
+### FileParserTest
+Purpose: Tests file format parsing for question loading (JSON, CSV, XML)
+    Test Methods: 4
 
-    Implementation: Uses temporary directories for isolated file testing
+    Key Features Tested:
+        CSV question parsing with options
+        XML DOM parsing with nested structures
+        JSON object mapping with option arrays
+        Question object integrity validation
 
-    Data Integrity: Ensures question metadata and options are correctly loaded
+Results:
+testCSVParser() - PASS
+testXMLParser() - PASS
+testJSONParser() - PASS  
+testQuestionClass() - PASS
 
-### Player Management Tests
+### GameLogicTest
+Purpose: End-to-end integration testing of game mechanics
+    Gameplay scenario testing
+    Test Methods: 3
+    Implements Command and Observer patterns
+    
+    Key Features Tested:
+        Answer command execution flow
+        Remote control command history management
+        Player score synchronization
+        Undo/redo sequence validation
 
-    PlayerTest: Validates player creation, scoring, and identity management
+Results:
+testAnswerCommandCorrect() - PASS
+testAnswerCommandIncorrect() - PASS
+testRemoteControl() - PASS
 
-    Functionality: Score tracking, player uniqueness, object serialization
+### PlayerTest
 
-### Process Mining Integration
+Purpose: Validates player entity management and scoring
+    Score management rules
+    Test Methods: 4
 
-    ProcessMiningLogTest: Ensures CSV logging format compliance for analytics
+    Key Features Tested:
+        Player creation with ID and name
+        Score accumulation and deduction
+        Player uniqueness enforcement
+        Object state consistency
 
-    EventLoggerTest: Validates game activity tracking and event sequencing
+Results:
+testPlayerCreation() - PASS
+testPlayerScoring() - PASS
+testPlayersUnique() - PASS
+testPlayerToString() - PASS
 
-    Compliance: Standard process mining columns (Case_ID, Activity, Timestamp, etc.)
+### ProcessMiningLogTest
+Purpose: Ensures logging format compliance for analytics platforms
+    Process mining standard format and even chain recording
+    Test Methods: 2
 
-### Reporting System Tests
+    Key Features Tested:
+        Complete player session logging
+        Null value handling in event data
+        CSV structure validation (9 columns)
+        Case ID consistency across events
 
-    ReportGeneratorTest: Tests both text and PDF report generation
+Results:
+testLogFormat() - PASS
+testNullValues() - PASS
 
-    Strategies: Validates Strategy Pattern implementation for output formats
+### QuestionTest
 
-    Content: Game summaries, player scores, turn history formatting
+Purpose: Validates question entity and data management
 
-### Game Logic Integration
+    Test Methods: 2
 
-    GameLogicTest: End-to-end validation of core game mechanics
+    Key Features Tested:
 
-    Integration: Command pattern, scoring, undo functionality working together
+        Question property assignment
+
+        Category and value management
+
+        Correct answer tracking
+
+        Multiple question type support
+
+    Data Model: Question entity integrity
+
+    Validation: Property getter/setter functionality
+
+Results:
+
+### RemoteControlTest
+
+Purpose: Tests command pattern implementation for undo functionality
+
+    Test Methods: 4
+
+    Key Features Tested:
+
+        Command execution tracking
+
+        Stack-based undo operations
+
+        Multiple command management
+
+        Empty stack edge case handling
+
+    Design Pattern: Command Pattern with history
+
+    Data Structure: Stack-based command management
+
+### ReportGeneratorTest
+
+Purpose: Validates multiple report generation strategies
+
+    Test Methods: 3
+
+    Key Features Tested:
+
+        Text report generation and formatting
+
+        PDF report file creation
+
+        Empty data set handling
+
+        Player statistics compilation
+
+    Design Pattern: Strategy Pattern implementation
+
+    Output Formats: Text, PDF

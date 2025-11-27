@@ -210,3 +210,38 @@ Each test uses a temporary directory automatically provided by JUnit:
 
 ---
 
+
+**Expected Behavior:**
+- Parsed list size → `1`
+- Question fields:
+  - Category → `"Math"`
+  - Value → `100`
+  - QuestionText → `"What is 1+1?"`
+  - CorrectAnswer → `"A"`
+
+**If wrong or malformed data is entered:**
+- Missing headers → parser may fail or throw an exception depending on implementation.
+- Non-numeric value field → should throw a parsing error or NumberFormatException.
+- Missing options (A/B/C/D) → parser should either set defaults or throw, depending on design.
+
+---
+
+## 2. Test: `testXMLParser`
+
+**Purpose:**  
+Validates that the XML parser can process well-formed XML question files.
+
+**Test File Content (excerpt):**
+```xml
+<QuestionItem>
+    <Category>Math</Category>
+    <Value>100</Value>
+    <QuestionText>What is 1 + 1?</QuestionText>
+    <Options>
+        <A>1</A>
+        <B>2</B>
+        <C>3</C>
+        <D>4</D>
+    </Options>
+    <CorrectAnswer>B</CorrectAnswer>
+</QuestionItem>

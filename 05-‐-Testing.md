@@ -25,9 +25,9 @@ Purpose: Ensures game activity tracking for process mining
         Process mining column compliance (Case_ID, Activity, Timestamp, etc.)
 
 Results:
-testEventLoggerCreation() - PASS
-testEventLogging() - PASS
-testEventLoggerHeader() - PASS
+testEventLoggerCreation() - PASS                                      
+testEventLogging() - PASS                                      
+testEventLoggerHeader() - PASS                                      
 
 ### FileParserTest
 Purpose: Tests file format parsing for question loading (JSON, CSV, XML)
@@ -40,10 +40,10 @@ Purpose: Tests file format parsing for question loading (JSON, CSV, XML)
         Question object integrity validation
 
 Results:
-testCSVParser() - PASS
-testXMLParser() - PASS
-testJSONParser() - PASS  
-testQuestionClass() - PASS
+testCSVParser() - PASS                                      
+testXMLParser() - PASS                                      
+testJSONParser() - PASS                                        
+testQuestionClass() - PASS                                      
 
 ### GameLogicTest
 Purpose: End-to-end integration testing of game mechanics
@@ -58,9 +58,9 @@ Purpose: End-to-end integration testing of game mechanics
         Undo/redo sequence validation
 
 Results:
-testAnswerCommandCorrect() - PASS
-testAnswerCommandIncorrect() - PASS
-testRemoteControl() - PASS
+testAnswerCommandCorrect() - PASS                                      
+testAnswerCommandIncorrect() - PASS                                      
+testRemoteControl() - PASS                                      
 
 ### PlayerTest
 
@@ -75,10 +75,10 @@ Purpose: Validates player entity management and scoring
         Object state consistency
 
 Results:
-testPlayerCreation() - PASS
-testPlayerScoring() - PASS
-testPlayersUnique() - PASS
-testPlayerToString() - PASS
+testPlayerCreation() - PASS                                      
+testPlayerScoring() - PASS                                      
+testPlayersUnique() - PASS                                      
+testPlayerToString() - PASS                                      
 
 ### ProcessMiningLogTest
 Purpose: Ensures logging format compliance for analytics platforms
@@ -92,8 +92,8 @@ Purpose: Ensures logging format compliance for analytics platforms
         Case ID consistency across events
 
 Results:
-testLogFormat() - PASS
-testNullValues() - PASS
+testLogFormat() - PASS                                      
+testNullValues() - PASS                                      
 
 ### QuestionTest
 
@@ -107,11 +107,10 @@ Purpose: Validates question entity and data management
         Multiple question type support
 
 Results:
-testQuestionCreation() - PASS
-testQuestionWithDifferentData() - PASS
+testQuestionCreation() - PASS                                      
+testQuestionWithDifferentData() - PASS                                      
 
 ### RemoteControlTest
-
 Purpose: Tests command pattern implementation for undo functionality
     Implements Command Pattern with history
     Test Methods: 4/4 Passed
@@ -123,10 +122,10 @@ Purpose: Tests command pattern implementation for undo functionality
         Empty stack edge case handling
 
 Results:
-testRemoteControlExecute() - PASS
-testRemoteControlUndo() - PASS
-testRemoteControlMultipleCommands() - PASS
-testRemoteControlUndoEmpty() - PASS
+testRemoteControlExecute() - PASS                                      
+testRemoteControlUndo() - PASS                                      
+testRemoteControlMultipleCommands() - PASS                                      
+testRemoteControlUndoEmpty() - PASS                                      
 
 ### ReportGeneratorTest
 Purpose: Validates multiple report generation strategies (Text, PDF)
@@ -140,6 +139,6 @@ Purpose: Validates multiple report generation strategies (Text, PDF)
         Player statistics compilation
 
 Results:
-testReportGeneratorWithTextStrategy() - PASS
-testReportGeneratorWithPDFStrategy() - PASS
-testReportGeneratorWithEmptyData() - PASS
+testReportGeneratorWithTextStrategy() - PASS                                      
+testReportGeneratorWithPDFStrategy() - PASS                                      
+testReportGeneratorWithEmptyData() - PASS                                      

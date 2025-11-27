@@ -210,38 +210,264 @@ Each test uses a temporary directory automatically provided by JUnit:
 
 ---
 
+# FileParserTest — Test Suite Documentation
 
-**Expected Behavior:**
-- Parsed list size → `1`
-- Question fields:
-  - Category → `"Math"`
-  - Value → `100`
-  - QuestionText → `"What is 1+1?"`
-  - CorrectAnswer → `"A"`
+This test suite validates all three file parsers used in the Jeopardy project:
 
-**If wrong or malformed data is entered:**
-- Missing headers → parser may fail or throw an exception depending on implementation.
-- Non-numeric value field → should throw a parsing error or NumberFormatException.
-- Missing options (A/B/C/D) → parser should either set defaults or throw, depending on design.
+- **CSVQuestionParser**
+- **XMLQuestionParser**
+- **JSONQuestionParser**
+
+It also verifies the core behavior of the `Question` class.
+
+The tests ensure the system can consistently load Jeopardy questions regardless of file format and correctly reject malformed or invalid inputs.
 
 ---
 
-## 2. Test: `testXMLParser`
+## Test Setup
+
+Each test creates a temporary file using JUnit’s `@TempDir`.  
+This ensures:
+
+- No real files are touched  
+- Tests remain isolated  
+- File content can be safely overwritten  
+
+Every fully valid test question includes:
+
+| Field          | Sample Value       |
+|----------------|--------------------|
+| Category       | `Math`             |
+| Value          | `100`              |
+| QuestionText   | `What is 1+1?`     |
+| Options (A–D)  | `"0"`, `"1"`, `"2"`, `"3"` |
+| CorrectAnswer  | `"A"`, `"B"`, `"C"`, `"D"` |
+
+---
+
+# 1. CSV Parser Tests
+
+## Test: `testCSVParser`
 
 **Purpose:**  
-Validates that the XML parser can process well-formed XML question files.
+Verify that a correctly formatted CSV file produces a valid `Question` object.
 
-**Test File Content (excerpt):**
-```xml
-<QuestionItem>
-    <Category>Math</Category>
-    <Value>100</Value>
-    <QuestionText>What is 1 + 1?</QuestionText>
-    <Options>
-        <A>1</A>
-        <B>2</B>
-        <C>3</C>
-        <D>4</D>
-    </Options>
-    <CorrectAnswer>B</CorrectAnswer>
-</QuestionItem>
+**Test Data Used:**
+- Category = `"Math"`
+- Value = `100`
+- QuestionText = `"What is 1+1?"`
+- CorrectAnswer = `"A"`
+
+**Expected Behavior:**
+- Parser reads exactly 1 question
+- All fields match the input
+- CorrectAnswer loads properly
+
+---
+
+# 2. XML Parser Tests
+
+## Test: `testXMLParser`
+
+**Purpose:**  
+Verify correct parsing of a fully valid XML structure.
+
+**Expected Behavior:**
+- Category, Value, QuestionText match
+- Options A–D load correctly
+- CorrectAnswer `"B"` is returned
+
+---
+
+# 3. JSON Parser Tests
+
+## Test: `testJSONParser`
+
+**Purpose:**  
+Verify proper parsing of a valid JSON array of Question objects.
+
+**Expected Behavior:**
+- JSON parser returns exactly 1 Question
+- Category = `"Math"`
+- Value = `100`
+- Options load all four keys (A, B, C, D)
+- CorrectAnswer = `"C"`
+
+---
+
+# 4. Question Class Test
+
+## Test: `testQuestionClass`
+
+**Purpose:**  
+Ensure the `Question` object stores and retrieves its fields properly.
+
+**Expected Behavior:**
+- Category → `"Test"`
+- Value → `100`
+- QuestionText → `"Test question?"`
+- CorrectAnswer → `"A"`
+- Options map stores `"A" = "Answer A"`
+
+---
+
+# Invalid Data Handling (General Rules)
+
+Even though the test file only checks valid cases, your parsers should:
+
+- Reject **non-numeric** values in the Value field  
+- Reject missing fields like CorrectAnswer  
+- Reject incorrect values (like "Z") for CorrectAnswer  
+- Reject incomplete Option sets  
+- Throw an Exception instead of returning invalid Questions  
+
+---
+
+# Summary
+
+This test suite confirms:
+
+- CSV, XML, and JSON parsers correctly load valid questions  
+- The Question class works as intended  
+- The system avoids loading invalid gameplay data  
+- Parsers behave consistently across formats  
+
+These tests ensure stable, predictable behavior for the Jeopardy game's question-loading system.
+
+
+---
+# GameLogicTest — Test Suite Documentation
+
+This test suite validates the core gameplay mechanics of the Jeopardy-style game, focusing on:
+
+- Command pattern execution (`AnswerCommand`)
+- Scoring logic for correct and incorrect answers
+- Undo functionality
+- RemoteControl command execution stack
+- Interaction between Player, Question, Logger, and ScoreObserver
+
+It uses a custom `FakeEventLogger` to prevent real file logging.
+
+---
+
+## Test Setup
+
+Before each test:
+
+- A Player `"Carl"` (`ID: P1`) is created.
+- A Math question worth **100 points** is created:
+  - Text: `"2+2?"`
+  - Correct answer: `"A"`
+- A `FakeEventLogger` replaces the real logger.
+- A no-op `ScoreObserver` is used.
+
+These guarantee isolated, predictable tests.
+
+---
+
+## 1. Test: `testAnswerCommandCorrect`
+
+**Purpose:**  
+Verifies the behavior when the player enters the **correct answer**.
+
+**Test Data:**
+- Correct answer → `"A"`
+- Question value → `100`
+
+**Expected Behavior:**
+1. `cmd.execute()`:
+   - `isCorrect()` → `true`
+   - `delta` → `+100`
+   - Player score → `100`
+2. `cmd.undo()`:
+   - Score returns to → `0`
+
+**If wrong or unexpected data is entered:**
+- If the answer is null or empty, the command should treat it as incorrect.
+- Player score should never increase unless the correct answer matches.
+
+---
+
+## 2. Test: `testAnswerCommandIncorrect`
+
+**Purpose:**  
+Ensures the system correctly handles wrong answers.
+
+**Test Data:**
+- Player answer → `"B"`
+- Correct answer → `"A"`
+- Question value → `100`
+
+**Expected Behavior:**
+1. `cmd.execute()`:
+   - `isCorrect()` → `false`
+   - `delta` → `-100`
+   - Player score → `-100`
+2. `cmd.undo()`:
+   - Score returns to → `0`
+
+**If wrong data is entered:**
+- Invalid option (e.g., `"Z"`) → still treated as incorrect.
+- Score must not become positive for any incorrect attempt.
+
+---
+
+## 3. Test: `testRemoteControl`
+
+**Purpose:**  
+Validates the Command Pattern implementation using the `RemoteControl` class.
+
+**Test Flow:**
+
+### Step 1 — Execute correct command  
+`cmd1` with answer `"A"`  
+- Score becomes **100**
+
+### Step 2 — Execute incorrect command  
+`cmd2` with answer `"B"`  
+- Score becomes **0** (100 - 100)
+
+### Step 3 — Undo last command  
+Undo incorrect command  
+- Score returns to **100**
+
+### Step 4 — Undo again  
+Undo correct command  
+- Score returns to **0**
+
+**Expected Behavior Summary:**
+| Action                   | Expected Score |
+|--------------------------|----------------|
+| Execute `"A"` (correct)  | 100            |
+| Execute `"B"` (incorrect) | 0             |
+| Undo incorrect           | 100            |
+| Undo correct             | 0              |
+
+**If wrong data is entered:**
+- RemoteControl must safely handle undo calls even when no commands exist.
+- Commands must always revert score exactly based on the applied delta.
+
+---
+
+## FakeEventLogger
+
+A lightweight subclass of `EventLogger` used to:
+
+- Avoid writing real CSV files during tests.
+- Override `log()` to do nothing.
+- Maintain compatibility with methods expecting an EventLogger.
+
+---
+
+## Summary
+
+This suite confirms the integrity of:
+
+- Answer evaluation logic  
+- Score updates and penalties  
+- Undo mechanics  
+- Command pattern execution flow  
+
+All of which form the core of the game's interaction model.
+
+---

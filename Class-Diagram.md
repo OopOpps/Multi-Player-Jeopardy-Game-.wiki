@@ -1,1 +1,5 @@
 <img width="1331" height="772" alt="classOOP drawio" src="https://github.com/user-attachments/assets/a98161ef-5161-492c-ab05-394c999ba565" />
+
+# Diagram Summary 
+
+The class diagram shows how the main parts of the Jeopardy system interact. GameEngine is the central controller and uses composition to manage players, questions, logging, and command handling. The parsers (CSVQuestionParser, JSONQuestionParser, XMLQuestionParser) implement the QuestionParser interface and are selected using the Factory Pattern. RemoteControl executes commands like AnswerCommand, which works with both Player and Question. Reporting uses the Strategy Pattern through ReportGenerator and its ReportStrategy implementations. The scoreboard implements ScoreObserver and receives score updates from players. Together, the relationships highlight clear separation of concerns and flexible, extensible design.

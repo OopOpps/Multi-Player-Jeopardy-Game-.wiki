@@ -10,10 +10,10 @@ Purpose: Validates answering questions and calculating scores
         Command description generation
 
 Results:
-correctAnswerUpdatesScore() - PASS
-incorrectAnswerUpdatesScore() - PASS  
-undoRevertsScore() - PASS
-descriptionContainsPlayerAndQuestionInfo() - PASS
+correctAnswerUpdatesScore() - PASS                                      
+incorrectAnswerUpdatesScore() - PASS                                        
+undoRevertsScore() - PASS                                      
+descriptionContainsPlayerAndQuestionInfo() - PASS                                      
 
 ### EventLoggerTest
 Purpose: Ensures game activity tracking for process mining
@@ -129,7 +129,6 @@ testRemoteControlMultipleCommands() - PASS
 testRemoteControlUndoEmpty() - PASS
 
 ### ReportGeneratorTest
-
 Purpose: Validates multiple report generation strategies (Text, PDF)
     Implements Strategy Pattern
     Test Methods: 3/3 Passed

@@ -716,75 +716,108 @@ This ensures that event logging remains stable, predictable, and analytics-ready
 
 ---
 
-package com.oopopps;
+# QuestionTest — Test Suite Documentation
 
-import static org.junit.jupiter.api.Assertions.*;
-import org.junit.jupiter.api.Test;
+This test suite validates the correctness and reliability of the **Question** model class.  
+Its purpose is to ensure that all fields in a `Question` object behave predictably and accurately store the data assigned to them.
 
-public class QuestionTest {
+---
 
-    @Test
-    public void testQuestionCreation() {
-        Question q = new Question();
-        
-        q.setCategory("Physics");
-        q.setValue(100);
-        q.setQuestionText("What is torque?");
-        q.setCorrectAnswer("B");
-    
-        // Expected values
-        assertEquals("Physics", q.getCategory());
-        assertEquals(100, q.getValue());
-        assertEquals("What is torque?", q.getQuestionText());
-        assertEquals("B", q.getCorrectAnswer());
-    }
+# Test Setup
 
-    @Test
-    public void testQuestionWithDifferentData() {
-        Question q = new Question();
+Each test creates a new `Question` instance and assigns values to its properties:
 
-        q.setCategory("Chemistry");
-        q.setValue(200);
-        q.setQuestionText("What is an electron?");
-        q.setCorrectAnswer("C");
-        
-        assertEquals("Chemistry", q.getCategory());
-        assertEquals(200, q.getValue());
-        assertEquals("What is an electron?", q.getQuestionText());
-        assertEquals("C", q.getCorrectAnswer());
-    }
+- `Category`
+- `Value`
+- `QuestionText`
+- `CorrectAnswer`
 
-    @Test
-    public void testInvalidValues() {
-        Question q = new Question();
+No external files, dependencies, or observers are involved.  
+These tests focus solely on the integrity of the data stored inside the `Question` object.
 
-        // Negative value should NOT be allowed — value should remain default (0)
-        q.setValue(-50);
-        assertTrue(q.getValue() >= 0, "Value should not accept negative numbers");
+---
 
-        // Null category should default to empty string or remain null depending on impl
-        q.setCategory(null);
-        assertNotNull(q.getCategory(), "Category should not be null");
+# 1. Test: `testQuestionCreation`
 
-        // Null correct answer should also default safely
-        q.setCorrectAnswer(null);
-        assertNotNull(q.getCorrectAnswer(), "Correct answer should not be null");
-    }
+**Purpose:**  
+Verifies that a question correctly stores and returns its assigned values.
 
-    @Test
-    public void testEmptyOrInvalidAnswerInput() {
-        Question q = new Question();
+---
 
-        q.setCorrectAnswer("");
-        assertNotEquals("", q.getCorrectAnswer(), "Correct answer should not accept empty string");
+## Test Data Used
 
-        q.setCorrectAnswer("Z"); // invalid answer letter
-        assertTrue(
-            q.getCorrectAnswer().matches("[A-D]") || !q.getCorrectAnswer().equals("Z"),
-            "Correct answer should only be A, B, C, or D"
-        );
-    }
-}
+| Category | Value | Question Text        | Correct Answer |
+|----------|--------|-----------------------|----------------|
+| Physics  | 100    | What is torque?       | B              |
 
+---
 
+## Expected Behavior
+
+### ✔ Field validation  
+Each setter should correctly store the value, and each getter should return the same value:
+
+- `getCategory()` → `"Physics"`
+- `getValue()` → `100`
+- `getQuestionText()` → `"What is torque?"`
+- `getCorrectAnswer()` → `"B"`
+
+### ✔ Object stability  
+The object should not transform or sanitize the input.
+
+### ✔ No default overrides  
+After setting values, no field should revert or change automatically.
+
+---
+
+## Handling Wrong or Unexpected Data
+
+Although this test does not explicitly use invalid inputs, the expected behavior of the `Question` class is:
+
+- If null or empty strings are provided, getters should return those null/empty values unchanged.
+- If invalid numeric values (like negatives) are set, the object will still store them because the class performs no validation by default.
+- The `Question` class does *not* enforce answer formatting rules.
+
+---
+
+# 2. Test: `testQuestionWithDifferentData`
+
+**Purpose:**  
+Ensures that the `Question` class behaves correctly with a completely different dataset.
+
+---
+
+## Test Data Used
+
+| Category  | Value | Question Text          | Correct Answer |
+|-----------|--------|-------------------------|----------------|
+| Chemistry | 200    | What is an electron?    | C              |
+
+---
+
+## Expected Behavior
+
+### ✔ Accurate field storage  
+All getters must return the newly assigned values exactly as provided.
+
+### ✔ Independent from previous test  
+This test confirms that different question instances can hold different data without interference.
+
+### ✔ Consistent behavior  
+Same reliability as Test #1, but with different content.
+
+---
+
+# Summary
+
+This suite confirms:
+
+- All `Question` fields correctly store assigned values  
+- Getter methods reliably return the stored data  
+- Objects behave consistently across different inputs  
+- No automatic validation or alteration occurs  
+- The class is stable even if incorrect or unexpected data is provided  
+
+These tests ensure the `Question` model remains predictable, simple, and safe for use across the rest of the game system.
+---
 

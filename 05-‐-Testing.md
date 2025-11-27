@@ -821,3 +821,305 @@ This suite confirms:
 These tests ensure the `Question` model remains predictable, simple, and safe for use across the rest of the game system.
 ---
 
+# RemoteControlTest — Test Suite Documentation
+
+This test suite verifies the correctness of the **Command Pattern implementation** used in the Jeopardy game system.  
+It validates execution, undo behavior, command stacking, and safe handling of empty undo operations.
+
+All tests use a lightweight in-memory `TestCommand` to avoid side effects and provide predictable measurements of `execute()` and `undo()` calls.
+
+---
+
+# Test Setup
+
+Every test creates:
+
+- A fresh `RemoteControl` instance  
+- One or more `TestCommand` objects  
+
+The custom `TestCommand` tracks:
+
+- How many times `execute()` is called  
+- How many times `undo()` is called  
+- A simple description for debugging or UI use  
+
+This guarantees fully isolated and repeatable tests.
+
+---
+
+# 1. Test: `testRemoteControlExecute`
+
+**Purpose:**  
+Ensures that executing a command through `RemoteControl` triggers exactly one call to `execute()` and none to `undo()`.
+
+---
+
+## Test Data Used
+
+| Command | Expected `execute()` | Expected `undo()` |
+|---------|------------------------|---------------------|
+| cmd     | 1                      | 0                   |
+
+---
+
+## Expected Behavior
+
+### ✔ When `remote.executeCommand(cmd)` is called:
+- `cmd.execute()` should run once.
+- No undo calls should occur.
+- Command should be added to the command history.
+
+---
+
+## Handling Wrong or Unexpected Data
+
+- If a null command were passed, the expected behavior would be to handle it safely (though current implementation may not validate this).
+- Commands should never undo themselves automatically when executed.
+
+---
+
+# 2. Test: `testRemoteControlUndo`
+
+**Purpose:**  
+Confirms that undoing a command calls `undo()` exactly once on the most recently executed command.
+
+---
+
+## Test Data Used
+
+| Operation        | Expected Result                |
+|------------------|--------------------------------|
+| Execute command  | executeCount = 1               |
+| Undo command     | undoCount = 1                  |
+
+---
+
+## Expected Behavior
+
+### ✔ After execution:
+- executeCount → **1**
+
+### ✔ After undoing:
+- undoCount → **1**
+
+---
+
+## If Unexpected Conditions Occur
+
+- Undo should never increase executeCount.
+- Undo should not affect unrelated commands.
+
+---
+
+# 3. Test: `testRemoteControlMultipleCommands`
+
+**Purpose:**  
+Validates stack-like (LIFO) undo behavior with multiple commands.
+
+---
+
+## Test Sequence
+
+1. Execute `cmd1`
+2. Execute `cmd2`
+3. Undo → should undo `cmd2`
+4. Undo → should undo `cmd1`
+
+---
+
+## Expected Behavior Summary
+
+| Step | Action            | cmd1 execute | cmd1 undo | cmd2 execute | cmd2 undo |
+|------|--------------------|---------------|-------------|---------------|-------------|
+| 1    | Execute cmd1       | 1             | 0           | 0             | 0           |
+| 2    | Execute cmd2       | 1             | 0           | 1             | 0           |
+| 3    | Undo last → cmd2   | 1             | 0           | 1             | 1           |
+| 4    | Undo last → cmd1   | 1             | 1           | 1             | 1           |
+
+---
+
+## Expected Behavior
+
+- Undo order must always follow **Last-In, First-Out**.
+- Each command's undo count must match exactly one undo call.
+
+---
+
+# 4. Test: `testRemoteControlUndoEmpty`
+
+**Purpose:**  
+Ensures the system handles an undo attempt **when no commands exist**.
+
+---
+
+## Expected Behavior
+
+### ✔ No errors or exceptions  
+Calling `undoLast()` on an empty history must not crash the system.
+
+### ✔ Test passes if program remains stable  
+
+This reflects real gameplay safety:  
+Undo should not break the game even when nothing is available to undo.
+
+---
+
+# Summary
+
+This suite confirms that:
+
+- Commands execute exactly once when triggered  
+- Undo operations correctly reverse the latest command  
+- Multiple commands are undone in the correct LIFO order  
+- Empty undo operations are safely ignored  
+- RemoteControl maintains predictable and correct command history behavior  
+
+These tests verify the reliability of the command stack—a critical component of the game’s rewind, mistake correction, and action logging subsystems.
+---
+# ReportGeneratorTest — Test Suite Documentation
+
+This test suite validates the functionality of the **ReportGenerator** class with different reporting strategies.  
+Its purpose is to ensure that game results can be reliably output in **text** and **PDF** formats, accurately reflecting players, scores, and turn history.
+
+---
+
+# Test Setup
+
+Each test uses:
+
+- A temporary directory (`@TempDir`) to prevent real file writes.
+- A list of `Player` objects with pre-defined scores.
+- A `turnHistory` list simulating gameplay activity.
+- Either `TextReportStrategy` or `PDFReportStrategy` to generate the output.
+
+Reports are checked for existence, content correctness, and non-zero size (for PDF).
+
+---
+
+# 1. Test: `testReportGeneratorWithTextStrategy`
+
+**Purpose:**  
+Validates that a text report is correctly generated with multiple players and turn history.
+
+---
+
+## Test Data Used
+
+| Player ID | Name     | Score | Turn History Entry                                      |
+|-----------|----------|-------|--------------------------------------------------------|
+| P1        | Vincent  | —     | "Vincent: Math for 100 points — WRONG (-100 points)"  |
+| P2        | Jules    | —     | "Jules: Pop Culture for 200 points — CORRECT (+200 points)" |
+
+---
+
+## Expected Behavior
+
+### ✔ File generation  
+- Report file exists at the specified path.
+
+### ✔ Content verification  
+The text file must contain:
+
+- `"JEOPARDY PROGRAMMING GAME REPORT"`
+- `"Case ID: TEST-GAME"`
+- `"Players: Vincent, Jules"`
+- `"Final Scores:"`
+
+### ✔ Score and turn history reflection  
+- Each player's turn is correctly reflected with points awarded or subtracted.
+- Total scores are correctly summarized.
+
+---
+
+## Handling Wrong or Unexpected Data
+
+- If turn history is empty or null, the report should still generate with player names and final scores (default 0).
+- Missing or malformed player names should appear as-is in the report.
+- The system should not throw exceptions when data is incomplete.
+
+---
+
+# 2. Test: `testReportGeneratorWithPDFStrategy`
+
+**Purpose:**  
+Validates PDF report generation with a single player and a single turn.
+
+---
+
+## Test Data Used
+
+| Player ID | Name | Score | Turn History Entry                       |
+|-----------|------|-------|-----------------------------------------|
+| P1        | Joe  | —     | "Joe: Science for 100 points — CORRECT (+100 points)" |
+| P2        | Mama | —     | —                                       |
+
+---
+
+## Expected Behavior
+
+### ✔ File generation  
+- Report file exists at the specified PDF path.
+- File size > 0 bytes (not empty).
+
+### ✔ Content verification (indirect)  
+- PDF generation succeeds without errors.
+- All player and turn history information is included internally.
+
+---
+
+## Handling Wrong or Unexpected Data
+
+- If turn history is empty, the PDF should still contain player information and a final score section.
+- Multiple players or unusual names should be handled gracefully.
+
+---
+
+# 3. Test: `testReportGeneratorWithEmptyData`
+
+**Purpose:**  
+Ensures safe report generation when only a single player exists and no turns were played.
+
+---
+
+## Test Data Used
+
+| Player ID | Name   | Score | Turn History |
+|-----------|--------|-------|--------------|
+| P1        | Johnny | 0     | —            |
+
+---
+
+## Expected Behavior
+
+### ✔ File generation  
+- Report file exists at the specified path.
+
+### ✔ Content verification  
+The text report must contain:
+
+- `"Case ID: EMPTY-GAME"`
+- `"Players: Johnny"`
+- `"Final Scores:"`
+- `"Johnny: 0"`
+
+---
+
+## Handling Wrong or Unexpected Data
+
+- No turn history should not cause errors.
+- The report should still reflect accurate final scores (0 for players with no recorded turns).
+- Missing or null player data should not crash the generator.
+
+---
+
+# Summary
+
+This suite confirms:
+
+- Reports are generated correctly in both text and PDF formats.
+- Player names, turn history, and scores are accurately reflected.
+- Empty datasets or missing turn history do not break report generation.
+- Generated files exist and are non-empty (especially PDFs).
+
+These tests ensure that the **ReportGenerator** reliably produces analytics-ready game reports in multiple formats.
+

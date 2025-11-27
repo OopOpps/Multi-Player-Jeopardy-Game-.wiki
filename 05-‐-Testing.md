@@ -471,3 +471,249 @@ This suite confirms the integrity of:
 All of which form the core of the game's interaction model.
 
 ---
+
+# PlayerTest — Test Suite Documentation
+
+This test suite verifies the core behavior of the `Player` class.  
+The `Player` object represents a game participant, storing:
+
+- A unique ID  
+- The player's display name  
+- Their running score  
+
+These tests ensure that score updates, identity values, and object initialization behave predictably.
+
+---
+
+# 1. Test: `testPlayerCreation`
+
+**Purpose:**  
+Ensures that a newly created Player is initialized correctly.
+
+**Test Data:**
+- Player ID → `"P1"`
+- Name → `"Vincent"`
+- Default Score → `0`
+
+**Expected Behavior:**
+- `getId()` returns `"P1"`
+- `getName()` returns `"Vincent"`
+- `getScore()` returns `0`
+
+**If wrong or unexpected data is used:**
+- Null/empty strings for ID or name should be rejected or handled depending on your constructor rules.
+- Score must **always start at 0**.
+
+---
+
+# 2. Test: `testPlayerScoring`
+
+**Purpose:**  
+Validates the score update mechanism using positive and negative deltas.
+
+**Test Sequence:**
+1. Start at `0`
+2. `updateScore(100)` → expected: `100`
+3. `updateScore(-100)` → expected: `0`
+4. `updateScore(200)` → expected: `200`
+
+**Expected Behavior:**
+- Score increases correctly for positive values.
+- Score decreases correctly for negative values.
+- Score updates must be cumulative.
+
+**If invalid scoring values occur:**
+- Passing extremely large integers should NOT break the player score.
+- Passing non-numeric values is impossible at compile time, but the method must safely handle very large deltas.
+
+---
+
+# 3. Test: `testPlayersUnique`
+
+**Purpose:**  
+Ensures two players with different IDs and names are treated as distinct individuals.
+
+**Test Data:**
+- Player 1 → ID `"P1"`, Name `"Vincent"`
+- Player 2 → ID `"P2"`, Name `"Jules"`
+
+**Expected Behavior:**
+- IDs must not match  
+- Names must not match  
+
+**If wrong data is used:**
+- If both players somehow had identical IDs, game behavior would become undefined (e.g., logging, score tracking).
+
+---
+
+# 4. Test: `testPlayerToString`
+
+**Purpose:**  
+This test doesn’t explicitly call `toString()`, but it verifies the internal state of the Player after updating their score.
+
+**Test Data:**
+- ID = `"P1"`
+- Name = `"Butch"`
+- Score update = `+200`
+
+**Expected Behavior:**
+- `getId()` → `"P1"`
+- `getName()` → `"Butch"`
+- `getScore()` → `200`
+
+**If invalid data is entered:**
+- Negative scores should only occur from valid negative deltas.
+- Player identity fields must never change after construction.
+
+---
+
+# Summary
+
+This test suite confirms:
+
+- Player objects initialize with correct identity and default score  
+- Score updates work for positive and negative values  
+- Two players with different IDs/names are always unique  
+- Player state remains consistent after score changes  
+
+The `Player` class acts as a stable, predictable data model within the game’s architecture.
+
+---
+
+# ProcessMiningLogTest — Test Suite Documentation
+
+This test suite validates the correctness, structure, and robustness of the **process mining event log** produced by the `EventLogger` class.  
+Its purpose is to ensure that logs can be used reliably for audit trails, analytics, and process mining tools such as ProM or Disco.
+
+---
+
+# Test Setup
+
+Each test uses:
+
+- A temporary directory (`@TempDir`) so no real files are touched.
+- An instance of `EventLogger` pointing to a fresh CSV log file.
+- A known case ID such as `"CASE-123"` or `"TEST-CASE"`.
+
+The logger is closed at the end of each test to flush all file output.
+
+---
+
+# 1. Test: `testLogFormat`
+
+**Purpose:**  
+Validates that the generated CSV log contains:
+
+- A proper header
+- Correct formatting for every row
+- Accurate case ID propagation
+- Exactly 9 columns per row
+- Logged entries for each game activity
+
+---
+
+## Test Data Logged
+
+| Player | Activity          | Category | Q Value | Answer | Result   | Score |
+|--------|-------------------|----------|---------|--------|----------|--------|
+| P1     | Start Game        | —        | —       | —      | —        | 0      |
+| P1     | Select Category   | Science  | 100     | —      | —        | 0      |
+| P1     | Answer Question   | Science  | 100     | A      | CORRECT  | 100    |
+| null   | Generate Report   | —        | —       | —      | —        | 0      |
+| P1     | Exit Game         | —        | —       | —      | —        | 100    |
+
+---
+
+## Expected Behavior
+
+### ✔ Header validation  
+The first row must contain:
+
+- `Case_ID`
+- `Player_ID`
+- `Activity`
+- `Timestamp`
+- `Category`
+- `Question_Value`
+- `Answer_Given`
+- `Result`
+- `Score_After_Play`
+
+### ✔ Content validation  
+The file must include all of these activities:
+
+- `"Start Game"`
+- `"Select Category"`
+- `"Answer Question"`
+- `"Generate Report"`
+- `"Exit Game"`
+
+### ✔ Row count  
+`6` total lines → 1 header + 5 event rows.
+
+### ✔ Column count  
+Every event row must contain exactly **9 CSV columns**.
+
+### ✔ Case ID consistency  
+`columns[0]` must always be `"CASE-123"`.
+
+---
+
+## Handling Wrong or Unexpected Data
+
+- If a null player ID is logged, the logger must still output a valid row.
+- Missing category, question value, answer, or result fields must appear as blank CSV entries (`,,`).
+- No row should cause malformed CSV formatting.
+- Timestamps must always be populated internally (even if other fields are null).
+
+---
+
+# 2. Test: `testNullValues`
+
+**Purpose:**  
+Ensures the logger behaves safely when null values are passed in.
+
+---
+
+## Test Data Logged
+
+| Player | Activity        | Category | Q Value | Answer | Result | Score |
+|--------|------------------|----------|---------|--------|--------|--------|
+| null   | System Event     | —        | —       | —      | —      | 0      |
+| P1     | Player Action    | Category | 200     | B      | WRONG  | -200   |
+
+---
+
+## Expected Behavior
+
+### ✔ Log retains both events  
+Must contain:
+
+- `"System Event"`
+- `"Player Action"`
+- `"WRONG"`
+- `"-200"`
+
+### ✔ Null-handling rules  
+- Null player IDs are allowed.
+- Any null field is written as an empty CSV column.
+- The file must not throw errors due to missing values.
+
+---
+
+# Summary
+
+This suite confirms:
+
+- CSV headers are correct and present
+- Each row contains exactly 9 columns
+- Case ID is consistent across all entries
+- Logs correctly include all activities
+- Null values are supported without breaking format
+- Output is suitable for process mining and auditing systems
+
+This ensures that event logging remains stable, predictable, and analytics-ready.
+
+---
+
+
